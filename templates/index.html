@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Monitoring IoT (Girly Layout)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        /* Style untuk tombol tab/sidebar aktif */
+        .tab-button.active {
+            background-color: rgb(236, 72, 153); /* fuchsia-500 */
+            color: white;
+            font-weight: 700;
+            box-shadow: 0 4px 6px -1px rgba(236, 72, 153, 0.3), 0 2px 4px -2px rgba(236, 72, 153, 0.3);
+        }
+        .tab-button {
+            transition: all 0.2s ease-in-out;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-fuchsia': '#E879F9', // fuchsia-400
+                        'accent-rose': '#F43F5E', // rose-500
+                        'accent-teal': '#2DD4BF', // teal-400
+                        'bg-soft': '#FAF5FF', // lavender/purple-50
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-bg-soft min-h-screen">
+
+    <div class="flex h-screen overflow-hidden">
+        
+        <nav class="w-64 bg-white shadow-xl p-6 flex flex-col space-y-4">
+            <div class="p-2 border-b border-rose-100 pb-4 mb-4">
+                <h1 class="text-3xl font-extrabold text-accent-rose flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 mr-2 text-primary-fuchsia" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M11 3.5a1.5 1.5 0 013 0v1.516a.5.5 0 01-.146.354L12.793 7.5l-.293.293A1 1 0 0112 8h-1.556a.5.5 0 00-.354.146L8.5 9.707 7.707 10.5a.5.5 0 01-.354.146H4.5A1.5 1.5 0 013 9.006v-1.5A1.5 1.5 0 014.5 6h1.594a1.5 1.5 0 00.957-1.124l.044-.216A1.5 1.5 0 019 3.5h2zm2 9.994A1.5 1.5 0 0011 15h-2a1.5 1.5 0 00-1.5-1.5v-1.5a.5.5 0 01.146-.354L8.707 11l.293-.293A1 1 0 0110 10h1.556a.5.5 0 00.354-.146l1.207-1.207.793-.793a.5.5 0 01.354-.146H15.5A1.5 1.5 0 0117 10.5v1.5a1.5 1.5 0 01-1.5 1.5h-1.594a1.5 1.5 0 00-.957 1.124l-.044.216z" clip-rule="evenodd" /></svg>
+                    IoT Hub 🌸
+                </h1>
+                <p class="text-xs text-gray-500 mt-1 font-semibold">Status Data & Kontrol</p>
+            </div>
+            
+            <button id="tab-monitoring" 
+                    class="tab-button inline-flex items-center w-full px-4 py-3 rounded-xl text-gray-600 hover:bg-fuchsia-100 hover:text-fuchsia-700 transition duration-150 active" 
+                    onclick="openTab('monitoring-tab')">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3" viewBox="0 0 20 20" fill="currentColor"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zM6.5 9a1.5 1.5 0 113 0 1.5 1.5 0 01-3 0zm4 0a1.5 1.5 0 113 0 1.5 1.5 0 01-3 0z" /></svg>
+                Monitoring Real-Time
+            </button>
+            
+            <button id="tab-history" 
+                    class="tab-button inline-flex items-center w-full px-4 py-3 rounded-xl text-gray-600 hover:bg-fuchsia-100 hover:text-fuchsia-700 transition duration-150" 
+                    onclick="openTab('history-tab')">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd" /></svg>
+                Riwayat Data
+            </button>
+        </nav>
+
+        <main class="flex-1 overflow-y-auto p-4 md:p-10">
+            <header class="bg-white p-6 rounded-2xl shadow-lg mb-8 flex justify-between items-center border-t-4 border-primary-fuchsia">
+                <h2 class="text-3xl font-extrabold text-gray-700">Panel Kontrol ✨</h2>
+                <p class="text-sm text-gray-500">Terakhir diperbarui: <span id="timestamp-data" class="font-bold text-gray-700">--</span></p>
+            </header>
+
+            <div id="monitoring-tab" class="tab-content active">
+                
+                <h3 class="text-2xl font-bold text-accent-rose mb-6">Data Sensor Terbaru 💖</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
+                    
+                    <div class="bg-white p-8 rounded-2xl shadow-xl border-b-4 border-rose-500 transform hover:scale-105 transition duration-300">
+                        <p class="text-md font-semibold text-rose-500 uppercase">Suhu (°C)</p>
+                        <div id="temperature-data" class="text-5xl font-extrabold text-rose-700 mt-3">-- °C</div>
+                    </div>
+
+                    <div class="bg-white p-8 rounded-2xl shadow-xl border-b-4 border-primary-fuchsia transform hover:scale-105 transition duration-300">
+                        <p class="text-md font-semibold text-primary-fuchsia uppercase">Kelembaban (%)</p>
+                        <div id="humidity-data" class="text-5xl font-extrabold text-fuchsia-700 mt-3">-- %</div>
+                    </div>
+
+                    <div class="bg-white p-8 rounded-2xl shadow-xl border-b-4 border-accent-teal transform hover:scale-105 transition duration-300">
+                        <p class="text-md font-semibold text-accent-teal uppercase">Intensitas Cahaya (LDR)</p>
+                        <div id="ldr-data" class="text-5xl font-extrabold text-teal-700 mt-3">--</div>
+                    </div>
+
+                </div>
+
+                <div class="bg-white p-8 rounded-2xl shadow-2xl border-t-4 border-fuchsia-500">
+                    <h3 class="text-2xl font-bold text-fuchsia-700 mb-6">Kontrol Perangkat (Relay) 💡</h3>
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
+                        <div class="flex items-center space-x-4">
+                            <p class="text-xl font-medium text-gray-700">Status Relay Saat Ini:</p>
+                            <span id="relay-status-display" class="px-6 py-2 text-xl font-extrabold rounded-full transition-colors duration-300 shadow-lg">MEMUAT...</span>
+                        </div>
+                        
+                        <button id="relay-toggle-button" class="w-full sm:w-auto px-10 py-4 rounded-full font-extrabold text-white transition duration-300 transform hover:scale-105 shadow-xl">
+                            Tunggu...
+                        </button>
+                    </div>
+                    
+                    <div id="message-box" class="mt-6 p-4 rounded-xl text-base font-medium hidden"></div>
+                </div>
+            </div>
+
+            <div id="history-tab" class="tab-content">
+                <div class="bg-white p-6 rounded-2xl shadow-xl">
+                    <h3 class="text-2xl font-bold text-fuchsia-700 mb-4">Tabel Riwayat Data Sensor (50 Terakhir) 📜</h3>
+                    <div class="overflow-x-auto rounded-xl border border-rose-200 shadow-inner">
+                        <table class="min-w-full divide-y divide-rose-200">
+                            <thead class="bg-fuchsia-100">
+                                <tr>
+                                    <th class="px-6 py-4 text-left text-sm font-bold text-fuchsia-700 uppercase tracking-wider">ID</th>
+                                    <th class="px-6 py-4 text-left text-sm font-bold text-fuchsia-700 uppercase tracking-wider">Waktu</th>
+                                    <th class="px-6 py-4 text-left text-sm font-bold text-fuchsia-700 uppercase tracking-wider">Suhu (°C)</th>
+                                    <th class="px-6 py-4 text-left text-sm font-bold text-fuchsia-700 uppercase tracking-wider">Kelembaban (%)</th>
+                                    <th class="px-6 py-4 text-left text-sm font-bold text-fuchsia-700 uppercase tracking-wider">LDR</th>
+                                    <th class="px-6 py-4 text-left text-sm font-bold text-fuchsia-700 uppercase tracking-wider">Relay</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table-body" class="bg-white divide-y divide-rose-100">
+                                <tr><td colspan="6" class="px-6 py-4 whitespace-nowrap text-center text-gray-500">Memuat riwayat data...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin;
+        const API_LATEST_DATA = API_BASE + '/api/latest-data';
+        const API_RELAY_STATUS = API_BASE + '/api/relay-status';
+        const API_CONTROL_RELAY = API_BASE + '/api/control-relay';
+        const API_HISTORY_DATA = API_BASE + '/api/history-data'; 
+
+        let pollingIntervals = [];
+
+        // Fungsi untuk mengontrol tab
+        function openTab(tabId) {
+            const contents = document.querySelectorAll('.tab-content');
+            const buttons = document.querySelectorAll('.tab-button');
+            
+            contents.forEach(content => content.classList.remove('active'));
+            buttons.forEach(button => button.classList.remove('active'));
+
+            document.getElementById(tabId).classList.add('active');
+            // Menemukan tombol sidebar yang sesuai berdasarkan ID
+            const buttonId = `tab-${tabId.replace('-tab', '')}`;
+            document.getElementById(buttonId).classList.add('active');
+
+            // Kontrol Polling
+            if (tabId === 'history-tab') {
+                stopPolling();
+                fetchHistoryData();
+            } else {
+                startPolling();
+            }
+        }
+
+        // Fungsi untuk menampilkan pesan (pengganti alert)
+        function showMessage(message, isError = false) {
+            const msgBox = document.getElementById('message-box');
+            msgBox.textContent = message;
+            msgBox.classList.remove('hidden', 'bg-red-200', 'text-red-800', 'bg-green-200', 'text-green-800', 'border', 'border-red-400', 'border-green-400', 'bg-rose-200', 'text-rose-800', 'border-rose-400', 'bg-teal-200', 'text-teal-800', 'border-teal-400');
+            
+            if (isError) {
+                // Menggunakan warna Rose untuk Error
+                msgBox.classList.add('bg-rose-200', 'text-rose-800', 'border', 'border-rose-400');
+            } else {
+                // Menggunakan warna Teal untuk Sukses
+                msgBox.classList.add('bg-teal-200', 'text-teal-800', 'border', 'border-teal-400');
+            }
+
+            setTimeout(() => {
+                msgBox.classList.add('hidden');
+            }, 4000);
+        }
+
+        // Fungsi untuk mengambil dan menampilkan data sensor
+        async function fetchSensorData() {
+            try {
+                const response = await fetch(API_LATEST_DATA);
+                
+                if (!response.ok) {
+                    if (response.status === 404) {
+                         document.getElementById('temperature-data').textContent = '-- °C';
+                         document.getElementById('humidity-data').textContent = '-- %';
+                         document.getElementById('ldr-data').textContent = '--';
+                         document.getElementById('timestamp-data').textContent = 'Tidak ada data';
+                         return;
+                    }
+                    throw new Error(`Gagal mengambil data sensor. Status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                document.getElementById('temperature-data').textContent = data.temperature ? `${parseFloat(data.temperature).toFixed(1)} °C` : '-- °C';
+                document.getElementById('humidity-data').textContent = data.humidity ? `${parseFloat(data.humidity).toFixed(1)} %` : '-- %';
+                document.getElementById('ldr-data').textContent = data.ldr_value ? data.ldr_value : '--';
+                
+                // Pindahkan timestamp ke header konten utama
+                const now = data.timestamp || new Date().toLocaleTimeString('id-ID');
+                document.getElementById('timestamp-data').textContent = now;
+                
+            } catch (error) {
+                console.error("Error fetching sensor data:", error);
+                document.getElementById('temperature-data').textContent = 'ERR';
+                document.getElementById('humidity-data').textContent = 'ERR';
+                document.getElementById('ldr-data').textContent = 'ERR';
+                document.getElementById('timestamp-data').textContent = 'Gagal Koneksi';
+            }
+        }
+
+        // Fungsi untuk mengambil dan memperbarui status Relay
+        async function fetchRelayStatus() {
+            const statusDisplay = document.getElementById('relay-status-display');
+            const toggleButton = document.getElementById('relay-toggle-button');
+            
+            statusDisplay.textContent = 'MEMUAT...';
+            statusDisplay.classList.remove('bg-green-500', 'bg-red-500', 'text-white', 'bg-gray-400', 'text-gray-700', 'bg-gray-200', 'bg-teal-500', 'bg-rose-500'); // Hapus kelas lama
+            statusDisplay.classList.add('bg-fuchsia-200', 'text-fuchsia-700'); // Kelas loading baru
+            toggleButton.disabled = true;
+
+            try {
+                const response = await fetch(API_RELAY_STATUS);
+                
+                if (!response.ok) {
+                    throw new Error('Gagal mengambil status relay');
+                }
+
+                const data = await response.json();
+                const status = data.status; 
+                
+                statusDisplay.classList.remove('bg-fuchsia-200', 'text-fuchsia-700', 'bg-teal-500', 'bg-rose-500'); // Hapus kelas loading/status
+                toggleButton.classList.remove('bg-teal-600', 'hover:bg-teal-700', 'bg-rose-600', 'hover:bg-rose-700', 'bg-gray-500'); // Hapus kelas tombol lama
+
+                if (status === '1' || status === 'ON') {
+                    statusDisplay.textContent = 'AKTIF (ON)';
+                    statusDisplay.classList.add('bg-teal-500', 'text-white'); // ON = Teal
+                    toggleButton.textContent = 'MATIKAN (OFF)';
+                    toggleButton.classList.add('bg-rose-600', 'hover:bg-rose-700'); // Tombol OFF = Rose
+                    toggleButton.dataset.action = 'OFF';
+                } else {
+                    statusDisplay.textContent = 'TIDAK AKTIF (OFF)';
+                    statusDisplay.classList.add('bg-rose-500', 'text-white'); // OFF = Rose
+                    toggleButton.textContent = 'NYALAKAN (ON)';
+                    toggleButton.classList.add('bg-teal-600', 'hover:bg-teal-700'); // Tombol ON = Teal
+                    toggleButton.dataset.action = 'ON';
+                }
+            } catch (error) {
+                console.error("Error fetching relay status:", error);
+                statusDisplay.textContent = 'ERROR';
+                statusDisplay.classList.add('bg-gray-400', 'text-white');
+                toggleButton.textContent = 'Gagal Memuat';
+                toggleButton.classList.add('bg-gray-500');
+            } finally {
+                toggleButton.disabled = false;
+            }
+        }
+
+        // Fungsi untuk mengambil dan menampilkan riwayat data
+        async function fetchHistoryData() {
+            const tableBody = document.getElementById('history-table-body');
+            tableBody.innerHTML = '<tr><td colspan="6" class="px-6 py-4 whitespace-nowrap text-center text-gray-500">Memuat riwayat data...</td></tr>';
+
+            try {
+                const response = await fetch(API_HISTORY_DATA);
+                const data = await response.json();
+
+                if (!response.ok || (data.message && response.status !== 200)) {
+                    tableBody.innerHTML = `<tr><td colspan="6" class="px-6 py-4 whitespace-nowrap text-center text-rose-500">${data.message || 'Gagal mengambil data riwayat.'}</td></tr>`;
+                    return;
+                }
+                
+                if (data.length === 0) {
+                     tableBody.innerHTML = '<tr><td colspan="6" class="px-6 py-4 whitespace-nowrap text-center text-gray-500">Tidak ada data riwayat yang tersedia.</td></tr>';
+                     return;
+                }
+
+                let rowsHtml = '';
+                data.forEach((item, index) => {
+                    // Menggunakan warna Teal untuk ON, Rose untuk OFF
+                    const relayColorClass = item.relay_status === 'ON' ? 'text-teal-600 font-semibold' : 'text-rose-600';
+                    const rowClass = index % 2 === 0 ? 'bg-white' : 'bg-fuchsia-50'; // Zebra stripe (Fuchsia muda)
+                    rowsHtml += `
+                        <tr class="${rowClass} hover:bg-fuchsia-100 transition duration-150">
+                            <td class="px-6 py-3 whitespace-nowrap text-sm text-gray-500">${item.id}</td>
+                            <td class="px-6 py-3 whitespace-nowrap text-sm font-medium text-gray-900">${item.timestamp}</td>
+                            <td class="px-6 py-3 whitespace-nowrap text-sm text-rose-700">${parseFloat(item.temperature).toFixed(1)} °C</td>
+                            <td class="px-6 py-3 whitespace-nowrap text-sm text-fuchsia-700">${parseFloat(item.humidity).toFixed(1)} %</td>
+                            <td class="px-6 py-3 whitespace-nowrap text-sm text-teal-700">${item.ldr_value}</td>
+                            <td class="px-6 py-3 whitespace-nowrap text-sm ${relayColorClass}">${item.relay_status}</td>
+                        </tr>
+                    `;
+                });
+                tableBody.innerHTML = rowsHtml;
+
+            } catch (error) {
+                console.error("Error fetching history data:", error);
+                tableBody.innerHTML = '<tr><td colspan="6" class="px-6 py-4 whitespace-nowrap text-center text-rose-500">Terjadi kesalahan koneksi saat memuat data riwayat.</td></tr>';
+            }
+        }
+
+
+        // Fungsi untuk mengirim perintah kontrol
+        async function controlRelay() {
+            const toggleButton = document.getElementById('relay-toggle-button');
+            const action = toggleButton.dataset.action;
+            
+            toggleButton.disabled = true;
+            toggleButton.textContent = `Mengirim perintah ${action}...`;
+
+            try {
+                const response = await fetch(API_CONTROL_RELAY, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: action })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    showMessage(result.message);
+                } else {
+                    showMessage(`Gagal: ${result.error || result.message}`, true);
+                }
+            } catch (error) {
+                console.error("Error controlling relay:", error);
+                showMessage("Gagal terhubung ke server kontrol.", true);
+            } finally {
+                fetchRelayStatus();
+            }
+        }
+
+        // Kontrol Polling Utama
+        function startPolling() {
+            if (pollingIntervals.length === 0) {
+                fetchSensorData();
+                fetchRelayStatus();
+                pollingIntervals.push(setInterval(fetchSensorData, 3000));
+                pollingIntervals.push(setInterval(fetchRelayStatus, 3000));
+            }
+        }
+
+        function stopPolling() {
+            pollingIntervals.forEach(clearInterval);
+            pollingIntervals = [];
+        }
+
+        // Event Listener untuk tombol kontrol
+        document.getElementById('relay-toggle-button').addEventListener('click', controlRelay);
+
+        // Inisialisasi dan Polling data
+        window.onload = function() {
+            openTab('monitoring-tab'); // Buka tab Monitoring secara default
+        };
+    </script>
+</body>
+</html>
